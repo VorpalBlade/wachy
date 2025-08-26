@@ -913,8 +913,8 @@ impl Controller {
 
                     // Check if this is histogram or breakdown view - we need to
                     // reset mode if so.
-                    if views::is_text_dialog_view(&view, "histogram_view")
-                        || views::is_text_dialog_view(&view, "breakdown_view")
+                    if views::is_text_dialog_view(&*view, "histogram_view")
+                        || views::is_text_dialog_view(&*view, "breakdown_view")
                     {
                         siv.user_data::<Controller>()
                             .expect("Bug: Controller does not exist")
@@ -943,7 +943,10 @@ impl Controller {
         );
 
         KeyHandler::add_global_callback(siv, 'h', |siv| {
-            if let Some(_) = siv.find_name::<views::TextDialogView>("histogram_view") {
+            if siv
+                .find_name::<views::TextDialogView>("histogram_view")
+                .is_some()
+            {
                 // View is already open, make it no-op
                 return;
             }
@@ -969,7 +972,10 @@ impl Controller {
         });
 
         KeyHandler::add_global_callback(siv, 'f', |siv| {
-            if let Some(_) = siv.find_name::<cursive::views::EditView>("filter_view") {
+            if siv
+                .find_name::<cursive::views::EditView>("filter_view")
+                .is_some()
+            {
                 // View is already open, make it no-op
                 return;
             }
@@ -982,7 +988,10 @@ impl Controller {
             Controller::setup_user_filter(siv, initial_filter, false);
         });
         KeyHandler::add_global_callback(siv, 'g', |siv| {
-            if let Some(_) = siv.find_name::<cursive::views::EditView>("filter_view") {
+            if siv
+                .find_name::<cursive::views::EditView>("filter_view")
+                .is_some()
+            {
                 // View is already open, make it no-op
                 return;
             }

@@ -191,9 +191,9 @@ where
         if i % 32 == 0 && is_cancelled_fn() {
             return None;
         }
-        if search.starts_with("=") {
+        if let Some(value) = search.strip_prefix("=") {
             // Exact substring search
-            if val.label().contains(&search[1..]) {
+            if val.label().contains(value) {
                 candidates.push((1, val));
             }
         } else if let Some(score) = matcher.fuzzy_match(&val.label(), search) {

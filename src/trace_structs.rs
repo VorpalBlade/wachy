@@ -673,10 +673,7 @@ impl TraceStack {
         // then `last_frame`, so easiest to patch it up at the end.
         let last_retprobe = program
             .iter_mut()
-            .find(|b| match b.get_type() {
-                Uretprobe(_) => true,
-                _ => false,
-            })
+            .find(|b| matches!(b.get_type(), Uretprobe(_)))
             .unwrap();
         match guard.mode {
             TraceMode::Line => {

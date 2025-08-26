@@ -150,7 +150,7 @@ impl Expression {
         }
     }
 
-    pub fn compile_vec(expressions: &Vec<Expression>) -> String {
+    pub fn compile_vec(expressions: &[Expression]) -> String {
         expressions.iter().map(|e| e.compile()).join(" ")
     }
 }

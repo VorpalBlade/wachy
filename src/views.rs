@@ -334,7 +334,7 @@ where
 }
 
 /// Check if this is a view created by `new_histogram_view` with the given `name`
-pub fn is_text_dialog_view(view: &Box<dyn cursive::View>, name: &str) -> bool {
+pub fn is_text_dialog_view(view: &dyn cursive::View, name: &str) -> bool {
     if let Some(dialog_view) = view.downcast_ref::<Dialog>() {
         if let Some(named_view) = dialog_view
             .get_content()
