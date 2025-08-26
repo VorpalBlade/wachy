@@ -379,6 +379,7 @@ impl Program {
             "{:#?}",
             self.context
                 .find_frames(address)
+                .skip_all_loads() // TODO: Add support for split DWARF
                 .unwrap()
                 .collect::<Vec<addr2line::Frame<_>>>()
                 .unwrap()
@@ -486,7 +487,7 @@ impl Iterator for CallIterator<'_, '_> {
 
 /// Clone (plus inlining) of addr2line::ObjectContext::new, just using Arc
 /// instead of Rc.
-pub fn new_context<'data: 'file, 'file, O: object::Object<'data, 'file>>(
+pub fn new_context<'data: 'file, 'file, O: object::Object<'data>>(
     file: &'file O,
 ) -> Result<addr2line::Context<gimli::EndianArcSlice<gimli::RunTimeEndian>>, gimli::Error> {
     let endian = if file.is_little_endian() {
@@ -501,7 +502,7 @@ pub fn new_context<'data: 'file, 'file, O: object::Object<'data, 'file>>(
         endian: Endian,
     ) -> Result<gimli::EndianArcSlice<Endian>, gimli::Error>
     where
-        O: object::Object<'data, 'file>,
+        O: object::Object<'data>,
         Endian: gimli::Endianity,
     {
         let data = file
