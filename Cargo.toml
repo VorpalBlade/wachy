@@ -17,7 +17,7 @@ clap = { version = "4.5.46", default-features = false, features = [
 ] }
 cplus_demangle = "0.1.2"
 crc32fast = "1.5.0"
-cursive = "0.18.0"
+cursive = "0.20.0"
 cursive_table_view = "0.14.0"
 flexi_logger = { version = "0.31.2", default-features = false }
 fuzzy-matcher = "0.3.7"
