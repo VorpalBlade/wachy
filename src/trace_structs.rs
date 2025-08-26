@@ -123,7 +123,7 @@ impl FrameInfo {
 
     /// Source line numbers that contain a call instruction
     pub fn called_lines(&self) -> Vec<u32> {
-        self.line_to_callsites.keys().map(|l| *l).collect()
+        self.line_to_callsites.keys().copied().collect()
     }
 
     pub fn get_source_file(&self) -> &str {
@@ -251,7 +251,7 @@ impl TraceStack {
             .unwrap()
             .line_to_callsites
             .get(&line)
-            .map(|v| v.clone())
+            .cloned()
             .unwrap_or_default();
         log::debug!("{:?}", callsites);
         callsites
@@ -273,7 +273,7 @@ impl TraceStack {
                 || top_frame
                     .line_to_callsites
                     .get(&line)
-                    .map_or(false, |cis| cis.contains(&ci))
+                    .is_some_and(|cis| cis.contains(&ci))
                 || top_frame.unattached_callsites.contains(&ci)
         );
         log::info!("Tracing callsite {}", ci);
@@ -356,7 +356,7 @@ impl TraceStack {
         *frame_filter = Some(filter);
         // Run bpftrace in dry run mode to ensure filter compiles
         let output = bpftrace_cmd()
-            .args(&["--dry-run", "-e", &self.get_bpftrace_expr_locked(&guard).0])
+            .args(["--dry-run", "-e", &self.get_bpftrace_expr_locked(&guard).0])
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .output()
@@ -456,8 +456,8 @@ impl TraceStack {
         let last_frame = frames.last().unwrap();
         let lines: Vec<u32> = last_frame
             .traced_callsites
-            .iter()
-            .map(|(line, _)| *line)
+            .keys()
+            .copied()
             .chain(iter::once(last_frame.source_line))
             .collect();
         let frame_depth = frames.len() - 1;
@@ -509,7 +509,7 @@ impl TraceStack {
                     let call_done_condition = depth_condition(frame_depth + 1)
                         .map(|c| c + &format!(" && @start{}[tid]", line));
                     program.add(Block::new(
-                        UprobeOffset(function, callsite.relative_ip + callsite.length as u32),
+                        UprobeOffset(function, callsite.relative_ip + callsite.length),
                         call_done_condition,
                         vec![
                             format!(

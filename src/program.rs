@@ -73,7 +73,7 @@ pub struct SymbolInfo {
 impl AsRef<str> for SymbolInfo {
     fn as_ref(&self) -> &str {
         match &self.demangled_name {
-            Some(dn) => &dn,
+            Some(dn) => dn,
             None => self.name.0,
         }
     }
@@ -91,7 +91,7 @@ impl fmt::Display for SymbolInfo {
 }
 
 fn should_log_verbose() -> bool {
-    std::env::var("WACHY_PROGRAM_TRACE").unwrap_or(String::new()) == "1"
+    std::env::var("WACHY_PROGRAM_TRACE").unwrap_or_default() == "1"
 }
 
 impl Program {
@@ -180,7 +180,7 @@ impl Program {
         let address_to_name: HashMap<_, _> = name_to_symbol
             .iter()
             .filter(|(_, s)| s.address != 0)
-            .map(|(n, s)| (s.address, n.clone()))
+            .map(|(n, s)| (s.address, *n))
             .collect();
 
         let context = new_context(debug_file_ref).unwrap();
@@ -197,7 +197,7 @@ impl Program {
     }
 
     fn parse(file_path: &String) -> Result<File<'static>, Error> {
-        let file = match std::fs::File::open(&file_path) {
+        let file = match std::fs::File::open(file_path) {
             Ok(file) => file,
             Err(err) => return Err(format!("Failed to open file {}: {}", file_path, err).into()),
         };
@@ -213,7 +213,7 @@ impl Program {
 
         match object::File::parse(&**mmap) {
             Ok(file) => Ok(file),
-            Err(err) => return Err(format!("Failed to parse file {}: {}", file_path, err).into()),
+            Err(err) => Err(format!("Failed to parse file {}: {}", file_path, err).into()),
         }
     }
 
@@ -423,9 +423,9 @@ impl Program {
 
     pub fn get_function_for_address(&self, address: u64) -> Option<FunctionName> {
         if self.is_dynamic_symbol_address(address) {
-            self.dynamic_symbols_map.get(&address).map(|f| f.clone())
+            self.dynamic_symbols_map.get(&address).copied()
         } else {
-            self.address_to_name.get(&address).map(|f| f.clone())
+            self.address_to_name.get(&address).copied()
         }
     }
 

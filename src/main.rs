@@ -16,9 +16,9 @@ use std::fmt::Write;
 use std::panic::PanicHookInfo;
 use std::sync::Mutex;
 
-const VERSION: &'static str = env!("CARGO_PKG_VERSION");
+const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const ABOUT: &'static str = r#"A dynamic tracing profiler for Linux.
+const ABOUT: &str = r#"A dynamic tracing profiler for Linux.
 Uses eBPF to trace arbitrary binaries and compiled functions at runtime.
 
 Keyboard shortcuts:
@@ -105,7 +105,7 @@ fn main() {
 
     // catch_unwind doesn't give us stacktrace, that's why we use a panic hook
     // too.
-    let ret = std::panic::catch_unwind(|| run());
+    let ret = std::panic::catch_unwind(run);
     if let Some(msg) = PANIC_MESSAGE.lock().unwrap().clone() {
         log::error!("{}", msg);
         eprintln!("Error: {}", msg);

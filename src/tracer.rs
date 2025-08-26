@@ -25,7 +25,7 @@ impl Tracer {
             Ok(output) => log::trace!("bpftrace version: {:?}", output),
             Err(err) => {
                 let msg = match err.kind() {
-                    std::io::ErrorKind::NotFound => format!("bpftrace not found. See https://github.com/iovisor/bpftrace/blob/master/INSTALL.md for installation instructions."),
+                    std::io::ErrorKind::NotFound => "bpftrace not found. See https://github.com/iovisor/bpftrace/blob/master/INSTALL.md for installation instructions.".to_string(),
                     _ => format!("Error running bpftrace: {:?}", err),
                 };
                 return Err(msg.into());
@@ -110,15 +110,17 @@ impl TraceCommandHandler {
 
     fn rerun_bpftrace(&mut self) {
         self.is_killing.store(true, Ordering::Release);
-        self.program_id.map(|pid| unsafe {
-            libc::kill(pid as i32, libc::SIGTERM);
-        });
+        if let Some(pid) = self.program_id {
+            unsafe {
+                libc::kill(pid as i32, libc::SIGTERM);
+            }
+        }
         self.output_processor.take().map(|t| t.join());
         self.is_killing.store(false, Ordering::Release);
 
         let (expr, counter) = self.trace_stack.get_bpftrace_expr();
         let mut program = bpftrace_cmd()
-            .args(&["-e", &expr])
+            .args(["-e", &expr])
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
@@ -173,9 +175,8 @@ impl TraceCommandHandler {
             let status = program.wait().unwrap();
             log::trace!("Done, status: {}!", status);
             let mut stderr = String::new();
-            match program.stderr.unwrap().read_to_string(&mut stderr) {
-                Err(err) => log::error!("Failed to read bpftrace stderr: {:?}", err),
-                _ => (),
+            if let Err(err) = program.stderr.unwrap().read_to_string(&mut stderr) {
+                log::error!("Failed to read bpftrace stderr: {:?}", err)
             }
             if !status.success() && !is_killing_copy.load(Ordering::Acquire) {
                 tx.send(Event::FatalTraceError {

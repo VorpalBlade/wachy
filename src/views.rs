@@ -20,8 +20,8 @@ pub enum TraceState<T> {
 pub mod formatting {
     // Number of significant figures to show when formatting
     const SIGNIFICANT_FIGURES: usize = 3;
-    const LATENCY_LABELS: &'static [&'static str] = &["ns", "us", "ms", "s"];
-    const FREQUENCY_LABELS: &'static [&'static str] = &["/s", "K/s", "M/s"];
+    const LATENCY_LABELS: &[&str] = &["ns", "us", "ms", "s"];
+    const FREQUENCY_LABELS: &[&str] = &["/s", "K/s", "M/s"];
 
     /// Given labels representing increasing order of magnitude values,
     /// format to display SIGNIFICANT_FIGURES.
@@ -289,14 +289,14 @@ where
     T: 'static,
 {
     let found_opt = siv
-        .find_name::<SelectView<Option<T>>>(&search_view_name)
+        .find_name::<SelectView<Option<T>>>(search_view_name)
         .map(|mut select_view| {
             select_view.clear();
             for (label, value) in results {
                 select_view.add_item(label, value);
             }
         });
-    return found_opt.is_some();
+    found_opt.is_some()
 }
 
 /// Convenience wrapper for new_search_view with results searched using search::rank_fn

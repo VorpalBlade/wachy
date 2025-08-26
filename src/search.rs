@@ -115,14 +115,14 @@ impl Searcher {
                         }
                         results_opt
                     };
-                    results_opt.map(|r| {
+                    if let Some(r) = results_opt {
                         tx.send(Event::SearchResults {
                             counter: counter_val,
                             view_name,
                             results: r,
                         })
                         .unwrap()
-                    });
+                    }
                 }
                 SearchCommand::Exit => return,
             }
@@ -196,11 +196,8 @@ where
             if val.label().contains(&search[1..]) {
                 candidates.push((1, val));
             }
-        } else {
-            match matcher.fuzzy_match(&*val.label(), search) {
-                Some(score) => candidates.push((score, val)),
-                _ => (),
-            }
+        } else if let Some(score) = matcher.fuzzy_match(&val.label(), search) {
+            candidates.push((score, val))
         }
     }
 

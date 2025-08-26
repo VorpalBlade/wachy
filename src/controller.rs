@@ -88,7 +88,7 @@ impl Controller {
             match rx.try_recv() {
                 Ok(data) => Controller::handle_event(&mut siv, data)?,
                 Err(mpsc::TryRecvError::Disconnected) => {
-                    return Err(format!("Unexpected error: channel disconnected").into())
+                    return Err("Unexpected error: channel disconnected".to_string().into())
                 }
                 Err(mpsc::TryRecvError::Empty) => (),
             }
@@ -172,14 +172,14 @@ impl Controller {
                     }
                 },
                 Err(mpsc::TryRecvError::Disconnected) => {
-                    return Err(format!("Unexpected error: channel disconnected").into())
+                    return Err("Unexpected error: channel disconnected".to_string().into())
                 }
                 Err(mpsc::TryRecvError::Empty) => (),
             }
 
-            if start_time.map_or(false, |t| {
-                t.elapsed().as_millis() > Controller::DISPLAY_SEARCHING_UI_MS
-            }) {
+            if start_time
+                .is_some_and(|t| t.elapsed().as_millis() > Controller::DISPLAY_SEARCHING_UI_MS)
+            {
                 start_time.take();
                 // We only refresh after a delay so that if we get a single
                 // match and it's finished quickly enough, we can return that
@@ -285,10 +285,10 @@ impl Controller {
                                 text.push(format!("Function {}", function));
                                 text.push(format!(
                                     "Latency: {}, Frequency: {}, Percentage: {:.1}",
-                                    format_latency(&trace),
-                                    format_frequency(&trace),
+                                    format_latency(trace),
+                                    format_frequency(trace),
                                     (trace.duration.as_secs_f64() / last_duration.as_secs_f64())
-                                        * (100 as f64)
+                                        * 100_f64
                                 ));
                             });
                         siv.call_on_name("breakdown_view", |bview: &mut views::TextDialogView| {
@@ -565,7 +565,7 @@ impl Controller {
                 // exists, otherwise proceed to add callsite.
                 if trace_stack.remove_callsite(line) {
                     Self::set_line_state(
-                        &mut *sview,
+                        &mut sview,
                         line,
                         TraceState::Untraced,
                         TraceState::Untraced,
@@ -591,7 +591,7 @@ impl Controller {
                                 .find_name::<views::SourceView>("source_view")
                                 .expect("Bug: source_view does not exist");
                             Self::set_line_state(
-                                &mut *sview,
+                                &mut sview,
                                 line,
                                 TraceState::Pending,
                                 TraceState::Pending,
@@ -605,7 +605,7 @@ impl Controller {
                     siv.add_layer(search_view);
                 } else {
                     Self::set_line_state(
-                        &mut *sview,
+                        &mut sview,
                         line,
                         TraceState::Pending,
                         TraceState::Pending,
@@ -627,7 +627,7 @@ impl Controller {
                 // exists, otherwise proceed to add callsite.
                 if trace_stack.remove_callsite(line) {
                     Self::set_line_state(
-                        &mut *sview,
+                        &mut sview,
                         line,
                         TraceState::Untraced,
                         TraceState::Untraced,
@@ -655,7 +655,7 @@ impl Controller {
                                 let ci = CallInstruction::manual(start_ip, end_ip - start_ip);
                                 let mut sview = siv.find_name::<views::SourceView>("source_view").expect("Bug: source_view does not exist");
                                 Self::set_line_state(
-                                    &mut *sview,
+                                    &mut sview,
                                     line,
                                     TraceState::Pending,
                                     TraceState::Pending,
@@ -679,12 +679,7 @@ impl Controller {
                 .trace_stack;
             let line = sview.row().unwrap() as u32 + 1;
             if trace_stack.remove_callsite(line) {
-                Self::set_line_state(
-                    &mut *sview,
-                    line,
-                    TraceState::Untraced,
-                    TraceState::Untraced,
-                );
+                Self::set_line_state(&mut sview, line, TraceState::Untraced, TraceState::Untraced);
                 return;
             }
 
@@ -705,7 +700,7 @@ impl Controller {
                         .find_name::<views::SourceView>("source_view")
                         .expect("Bug: source_view does not exist");
                     Self::set_line_state(
-                        &mut *sview,
+                        &mut sview,
                         line,
                         TraceState::Pending,
                         TraceState::Pending,
@@ -758,8 +753,8 @@ impl Controller {
                         match Controller::setup_function(
                             &controller.program,
                             symbol.name,
-                            &mut *sview,
-                            &mut *fview,
+                            &mut sview,
+                            &mut fview,
                         ) {
                             Err(e) => siv.add_layer(views::new_dialog(&format!(
                                 "Error setting up function {}: {}",
@@ -826,7 +821,7 @@ impl Controller {
                             })
                         }
                     })
-                    .map(|si| si.clone())
+                    .cloned()
                     .collect();
                 let num_indirect_calls = num_callsites - direct_calls.len();
 
@@ -852,8 +847,8 @@ impl Controller {
                         match Controller::setup_function(
                             &controller.program,
                             symbol.name,
-                            &mut *sview,
-                            &mut *fview,
+                            &mut sview,
+                            &mut fview,
                         ) {
                             Err(e) => siv.add_layer(views::new_dialog(&format!(
                                 "Error setting up function {}: {}",
@@ -940,8 +935,7 @@ impl Controller {
                         let mut fview = siv
                             .find_name::<views::FooterView>("footer_view")
                             .expect("Bug: footer_view does not exist");
-                        Controller::setup_source_view(&frame_info, &mut *sview, &mut *fview)
-                            .unwrap();
+                        Controller::setup_source_view(&frame_info, &mut sview, &mut fview).unwrap();
                     }
                     None => siv.add_layer(views::new_quit_dialog("Are you sure you want to quit?")),
                 }
@@ -1116,7 +1110,7 @@ impl KeyHandler {
                 .user_data::<Controller>()
                 .expect("Bug: Controller does not exist")
                 .key_handler;
-            if key_handler.advanced_mode_enable_time.map_or(false, |i| {
+            if key_handler.advanced_mode_enable_time.is_some_and(|i| {
                 Instant::now().duration_since(i).as_millis() < KeyHandler::ADVANCED_MODE_DURATION_MS
             }) {
                 advanced_cb(siv);
