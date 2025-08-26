@@ -1,10 +1,10 @@
 use crate::error::Error;
 use crate::events::Event;
-use crate::trace_structs::{bpftrace_cmd, TraceStack};
+use crate::trace_structs::{TraceStack, bpftrace_cmd};
 use std::io::{BufRead, Read};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::{Arc, mpsc};
 use std::thread;
 
 /// Encapsulates a scheme for tracing a particular program and its functions

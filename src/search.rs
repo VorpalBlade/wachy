@@ -1,13 +1,13 @@
 use crate::error::Error;
 use crate::events::Event;
 use crate::program::{SymbolInfo, SymbolsGenerator};
-use fuzzy_matcher::skim::SkimMatcherV2;
 use fuzzy_matcher::FuzzyMatcher;
+use fuzzy_matcher::skim::SkimMatcherV2;
 use itertools::Itertools;
 use std::borrow::Cow;
 use std::cmp;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::{Arc, mpsc};
 use std::thread;
 
 enum SearchCommand {

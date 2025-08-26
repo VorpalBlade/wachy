@@ -1,5 +1,6 @@
 use crate::search;
 use core::cmp::Ordering;
+use cursive::Cursive;
 use cursive::theme::{BaseColor, Color, ColorStyle};
 use cursive::utils::markup::StyledString;
 use cursive::view::{Nameable, Resizable};
@@ -7,7 +8,6 @@ use cursive::views::{
     Dialog, EditView, Layer, LinearLayout, PaddedView, ResizedView, ScrollView, SelectView,
     TextView,
 };
-use cursive::Cursive;
 use std::rc::Rc;
 
 #[derive(Clone, Copy, Debug)]
@@ -265,10 +265,11 @@ where
         .on_submit(move |siv: &mut Cursive, _| {
             let select_view = siv.find_name::<SelectView<Option<T>>>(&name_copy).unwrap();
             if let Some(sel) = select_view.selection()
-                && let Some(item) = &*sel {
-                    siv.pop_layer();
-                    submit_cb_copy(siv, item);
-                }
+                && let Some(item) = &*sel
+            {
+                siv.pop_layer();
+                submit_cb_copy(siv, item);
+            }
         })
         .with_name(format!("search_{}", title))
         .fixed_width(SEARCH_VIEW_WIDTH);
@@ -338,9 +339,10 @@ pub fn is_text_dialog_view(view: &dyn cursive::View, name: &str) -> bool {
         && let Some(named_view) = dialog_view
             .get_content()
             .downcast_ref::<cursive::views::NamedView<TextDialogView>>()
-            && named_view.name() == name {
-                return true;
-            }
+        && named_view.name() == name
+    {
+        return true;
+    }
     false
 }
 

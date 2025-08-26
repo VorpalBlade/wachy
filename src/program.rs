@@ -1,13 +1,13 @@
 use crate::error::Error;
-use addr2line::fallible_iterator::FallibleIterator;
 use addr2line::Location;
-use object::read::File;
+use addr2line::fallible_iterator::FallibleIterator;
 use object::Object;
 use object::ObjectSection;
 use object::ObjectSymbol;
 use object::ObjectSymbolTable;
+use object::read::File;
 use std::borrow::Cow;
-use std::collections::{hash_map, HashMap};
+use std::collections::{HashMap, hash_map};
 use std::fmt;
 use std::io::ErrorKind;
 use std::io::Read;
@@ -120,7 +120,7 @@ impl Program {
                     return Err(Error::from(format!(
                         "Program {} is missing debug symbols (section .debug_line not found)",
                         file_path
-                    )))
+                    )));
                 }
                 Some(r) => match r {
                     Ok(df) => {
@@ -131,7 +131,7 @@ impl Program {
                         return Err(Error::from(format!(
                             "Failed to get debug file for program {}: {}",
                             file_path, err
-                        )))
+                        )));
                     }
                 },
             },
@@ -231,12 +231,13 @@ impl Program {
             if let object::RelocationTarget::Symbol(index) = relocation.target() {
                 let symbol = dynamic_symbols.symbol_by_index(index).unwrap();
                 if symbol.kind() == object::SymbolKind::Text
-                    && let Ok(name) = symbol.name() {
-                        if should_log_verbose() {
-                            log::trace!("Relocation {:x} = {}", address, name);
-                        }
-                        relocations.insert(address, name);
+                    && let Ok(name) = symbol.name()
+                {
+                    if should_log_verbose() {
+                        log::trace!("Relocation {:x} = {}", address, name);
                     }
+                    relocations.insert(address, name);
+                }
             }
         }
 
@@ -292,7 +293,7 @@ impl Program {
                         Err(err) => {
                             return Some(Err(
                                 format!("Failed to open file {}: {}", filename, err).into()
-                            ))
+                            ));
                         }
                     };
 
@@ -310,7 +311,7 @@ impl Program {
                                     return Err(Error::from(format!(
                                         "Failed to read file {}: {}",
                                         filename, e
-                                    )))
+                                    )));
                                 }
                             }
                         }

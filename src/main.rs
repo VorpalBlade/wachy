@@ -10,7 +10,7 @@ mod views;
 
 use clap::Arg;
 use error::Error;
-use flexi_logger::{opt_format, FileSpec, Logger, LoggerHandle};
+use flexi_logger::{FileSpec, Logger, LoggerHandle, opt_format};
 use std::env;
 use std::fmt::Write;
 use std::panic::PanicHookInfo;

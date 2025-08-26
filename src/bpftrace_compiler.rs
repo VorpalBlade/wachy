@@ -124,17 +124,11 @@ impl Expression {
     pub fn compile(&self) -> String {
         match self {
             Expression::RawExpr(e) => format!("{};", e),
-            Expression::If {
-                condition,
-                body,
-            } => {
+            Expression::If { condition, body } => {
                 // Must not end in `;`
                 format!("if ({}) {{ {} }}", condition, Expression::compile_vec(body))
             }
-            Expression::Printf {
-                format,
-                args,
-            } => {
+            Expression::Printf { format, args } => {
                 let args_suffix = if args.is_empty() {
                     String::new()
                 } else {

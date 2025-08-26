@@ -17,7 +17,7 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::convert::TryFrom;
 use std::io::BufRead;
-use std::sync::{mpsc, Arc};
+use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 use zydis::{Mnemonic, Register};
 
@@ -88,7 +88,7 @@ impl Controller {
             match rx.try_recv() {
                 Ok(data) => Controller::handle_event(&mut siv, data)?,
                 Err(mpsc::TryRecvError::Disconnected) => {
-                    return Err("Unexpected error: channel disconnected".to_string().into())
+                    return Err("Unexpected error: channel disconnected".to_string().into());
                 }
                 Err(mpsc::TryRecvError::Empty) => (),
             }
@@ -153,11 +153,13 @@ impl Controller {
                         }
                         // If this was the initial search and there's only one
                         // match, consider this to be the selected one.
-                        if results.len() == 1 && was_initial_result
-                            && let Some(symbol) = &results[0].1 {
-                                siv.pop_layer();
-                                return Ok(Some(symbol.name));
-                            };
+                        if results.len() == 1
+                            && was_initial_result
+                            && let Some(symbol) = &results[0].1
+                        {
+                            siv.pop_layer();
+                            return Ok(Some(symbol.name));
+                        };
                         if views::update_search_view(siv, &view_name, results) {
                             siv.refresh();
                         }
@@ -171,7 +173,7 @@ impl Controller {
                     }
                 },
                 Err(mpsc::TryRecvError::Disconnected) => {
-                    return Err("Unexpected error: channel disconnected".to_string().into())
+                    return Err("Unexpected error: channel disconnected".to_string().into());
                 }
                 Err(mpsc::TryRecvError::Empty) => (),
             }
