@@ -153,12 +153,11 @@ impl Controller {
                         }
                         // If this was the initial search and there's only one
                         // match, consider this to be the selected one.
-                        if results.len() == 1 && was_initial_result {
-                            if let Some(symbol) = &results[0].1 {
+                        if results.len() == 1 && was_initial_result
+                            && let Some(symbol) = &results[0].1 {
                                 siv.pop_layer();
                                 return Ok(Some(symbol.name));
                             };
-                        }
                         if views::update_search_view(siv, &view_name, results) {
                             siv.refresh();
                         }

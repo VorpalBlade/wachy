@@ -264,12 +264,11 @@ where
         .on_edit_mut(update_edit_view)
         .on_submit(move |siv: &mut Cursive, _| {
             let select_view = siv.find_name::<SelectView<Option<T>>>(&name_copy).unwrap();
-            if let Some(sel) = select_view.selection() {
-                if let Some(item) = &*sel {
+            if let Some(sel) = select_view.selection()
+                && let Some(item) = &*sel {
                     siv.pop_layer();
                     submit_cb_copy(siv, item);
                 }
-            }
         })
         .with_name(format!("search_{}", title))
         .fixed_width(SEARCH_VIEW_WIDTH);
@@ -335,16 +334,13 @@ where
 
 /// Check if this is a view created by `new_histogram_view` with the given `name`
 pub fn is_text_dialog_view(view: &dyn cursive::View, name: &str) -> bool {
-    if let Some(dialog_view) = view.downcast_ref::<Dialog>() {
-        if let Some(named_view) = dialog_view
+    if let Some(dialog_view) = view.downcast_ref::<Dialog>()
+        && let Some(named_view) = dialog_view
             .get_content()
             .downcast_ref::<cursive::views::NamedView<TextDialogView>>()
-        {
-            if named_view.name() == name {
+            && named_view.name() == name {
                 return true;
             }
-        }
-    }
     false
 }
 

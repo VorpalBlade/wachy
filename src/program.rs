@@ -230,14 +230,13 @@ impl Program {
         for (address, relocation) in reloc_iter {
             if let object::RelocationTarget::Symbol(index) = relocation.target() {
                 let symbol = dynamic_symbols.symbol_by_index(index).unwrap();
-                if symbol.kind() == object::SymbolKind::Text {
-                    if let Ok(name) = symbol.name() {
+                if symbol.kind() == object::SymbolKind::Text
+                    && let Ok(name) = symbol.name() {
                         if should_log_verbose() {
                             log::trace!("Relocation {:x} = {}", address, name);
                         }
                         relocations.insert(address, name);
                     }
-                }
             }
         }
 
