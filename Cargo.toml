@@ -2,7 +2,7 @@
 name = "wachy"
 version = "0.1.0-alpha.6"
 authors = ["Vivek Jain <vivek.jain@rubrik.com>"]
-edition = "2018"
+edition = "2021"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 description = "A dynamic tracing profiler for Linux"
