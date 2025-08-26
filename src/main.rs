@@ -8,7 +8,7 @@ mod trace_structs;
 mod tracer;
 mod views;
 
-use clap::{App, Arg};
+use clap::Arg;
 use error::Error;
 use flexi_logger::{opt_format, FileSpec, Logger, LoggerHandle};
 use std::env;
@@ -53,28 +53,28 @@ fn setup_logging() -> Result<Option<LoggerHandle>, Error> {
 fn main() {
     let _logger = setup_logging();
     let run = || -> Result<(), Error> {
-        let args = App::new("wachy")
+        let args = clap::Command::new("wachy")
             .version(VERSION)
             .long_about(ABOUT)
             .arg(
-                Arg::with_name("PROGRAM")
+                Arg::new("PROGRAM")
                     .help("Path of binary to trace")
                     .required(true),
             )
             .arg(
-                Arg::with_name("FUNCTION")
+                Arg::new("FUNCTION")
                     .help("Function to trace")
                     .required(true),
             )
             .get_matches();
 
         // TODO make absolute
-        let file_arg = args.value_of("PROGRAM").unwrap();
+        let file_arg = args.get_one::<String>("PROGRAM").unwrap();
         let file_path = match std::fs::canonicalize(file_arg) {
             Ok(path) => path.to_string_lossy().into_owned(),
             Err(err) => return Err(format!("Failed to find file {}: {}", file_arg, err).into()),
         };
-        let function_name = args.value_of("FUNCTION").unwrap();
+        let function_name = args.get_one::<String>("FUNCTION").unwrap();
 
         let program = program::Program::new(file_path)?;
         controller::Controller::run(program, function_name)?;
